@@ -11,6 +11,8 @@
 [![Live Demo](https://img.shields.io/badge/Live_Workbench-Zero--Upload_HTML5-f59e0b?style=for-the-badge)](https://wang-builds.github.io/docaudit-agent/)
 [![MCP](https://img.shields.io/badge/MCP_Server-stdio_JSON--RPC_2.0-8b5cf6?style=for-the-badge)](#3-mcp-server-integration)
 
+**Author & Maintainer：贺洋 (`Yang He`)** · Personal GitHub: [@a3152557994-ship-it](https://github.com/a3152557994-ship-it) · Contact: `a3152557994@gmail.com` / `3152557994@qq.com`
+
 👉 **[立即体验在线零上传交互工作台 (Live Demo)](https://wang-builds.github.io/docaudit-agent/)** 👈
 
 </div>
@@ -114,5 +116,5 @@ Add to Claude Desktop / Cursor / Antigravity MCP config:
 
 ## Author & Contact
 
-Built by **Yang He (`wang-builds`)** — 专注 AI Agent 可靠性工程、文档智能解析与纯原生效率工具。  
-Email: `a3152557994@gmail.com`
+Built & Maintained by **贺洋 (`Yang He`)** · GitHub Org [`wang-builds`](https://github.com/wang-builds) · Personal [`@a3152557994-ship-it`](https://github.com/a3152557994-ship-it) · Apple App Store Developer: **Yang He**  
+Email: `a3152557994@gmail.com` / `3152557994@qq.com`
