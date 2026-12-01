@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docaudit-agent"
+version = "1.0.0"
+description = "Hybrid Deterministic Rules + Schema-Guided AI Agent & MCP Server for Auditing Complex OOXML (.docx) Tenders, Engineering Reports, and Contracts"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Yang He (Wang Builds)", email = "a3152557994@gmail.com"}]
+keywords = ["ai-agent", "mcp-server", "document-intelligence", "ooxml", "docx", "audit"]
+
+[project.scripts]
+docaudit = "docaudit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
