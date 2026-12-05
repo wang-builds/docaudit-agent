@@ -13,6 +13,9 @@
 
 **Author & Maintainer：贺洋 (`Yang He`)** · Personal GitHub: [@a3152557994-ship-it](https://github.com/a3152557994-ship-it) · Contact: `a3152557994@gmail.com` / `3152557994@qq.com`
 
+**第三方官方收录与评测核验（线上部署版 BidGuard Pro / `bid-docx-checker`）**：
+- [mcptry 综合评测 86/100](https://mcptry.com/servers/io.github.a3152557994-ship-it/bid-docx-checker) · [Serverdex 法律政府类收录](https://serverdex.io/server/io-github-a3152557994-ship-it-bid-docx-checker) · Cloudflare 边缘 MCP 入口：`https://bidguard-pro-api.a3152557994.workers.dev/mcp`
+
 👉 **[立即体验在线零上传交互工作台 (Live Demo)](https://wang-builds.github.io/docaudit-agent/)** 👈
 
 </div>
