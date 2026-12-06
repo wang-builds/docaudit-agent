@@ -10,6 +10,7 @@
 [![Benchmark](https://img.shields.io/badge/48--Doc_Benchmark-F1_100%25_(1.84ms_P95)-2563eb?style=for-the-badge)](./benchmarks/run_benchmark.py)
 [![Live Demo](https://img.shields.io/badge/Live_Workbench-Zero--Upload_HTML5-f59e0b?style=for-the-badge)](https://wang-builds.github.io/docaudit-agent/)
 [![MCP](https://img.shields.io/badge/MCP_Server-stdio_JSON--RPC_2.0-8b5cf6?style=for-the-badge)](#3-mcp-server-integration)
+[![M8ven Score](https://m8ven.ai/badge/mcp/wang-builds-docaudit-agent-xuykxc?v=5cfc04500382ea379d5e6ae22167b9b4)](https://m8ven.ai/mcp/wang-builds-docaudit-agent-xuykxc?s=readme)
 
 **Author & Maintainer：贺洋 (`Yang He`)** · Personal GitHub: [@a3152557994-ship-it](https://github.com/a3152557994-ship-it) · Contact: `a3152557994@gmail.com` / `3152557994@qq.com`
 
