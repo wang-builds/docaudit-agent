@@ -1,38 +1,22 @@
-<div align="center">
+# DocAudit · Word 文档核查
 
-# DocAudit-Agent
+一张报价表里，设备 80,000 元、布线 43,500 元，合计却填了 120,000 元。交给同事复核时，怎样让他一眼找到差额？
 
-**Hybrid Deterministic + Schema-Guided AI Agent & MCP Server for Complex OOXML (`.docx`) Auditing**
+[打开在线演示](https://wang-builds.github.io/docaudit-agent/) · [查看核查规则](src/docaudit/rules_engine.py) · [联系贺洋](mailto:a3152557994@gmail.com?subject=DocAudit) · [软件实施与客户培训](https://github.com/a3152557994-ship-it)
 
-面向招投标书、工程检测报告与商务合同的多阶段混合 AI 审查引擎（Python · Zero Heavy Dependencies · Standard MCP `stdio` Server · Browser Local Sandbox）
+1. 选**样本 A**，找到明细之和 123,500 元与合计 120,000 元之间的差额。回到原文核实哪一行需要修改。
+2. 切换到**样本 B**，检查表中 42 分和 38 分为什么合计成了 75 分。
+3. 切换到**样本 C**，查看金额相符的对照样本。未触发规则仍需人工复核。
 
-[![Tests](https://img.shields.io/badge/pytest-39%2F39_Passing-10b981?style=for-the-badge)](./tests/test_docaudit.py)
-[![Benchmark](https://img.shields.io/badge/48--Doc_Benchmark-F1_100%25_(1.84ms_P95)-2563eb?style=for-the-badge)](./benchmarks/run_benchmark.py)
-[![Live Demo](https://img.shields.io/badge/Live_Workbench-Zero--Upload_HTML5-f59e0b?style=for-the-badge)](https://wang-builds.github.io/docaudit-agent/)
-[![MCP](https://img.shields.io/badge/MCP_Server-stdio_JSON--RPC_2.0-8b5cf6?style=for-the-badge)](#3-mcp-server-integration)
-[![M8ven Score](https://m8ven.ai/badge/mcp/wang-builds-docaudit-agent-xuykxc?v=5cfc04500382ea379d5e6ae22167b9b4)](https://m8ven.ai/mcp/wang-builds-docaudit-agent-xuykxc?s=readme)
+演示使用模拟文档。沟通需求时请描述想查的字段和异常，不要附真实合同、投标文件或个人资料。
 
-**Author & Maintainer：贺洋 (`Yang He`)** · Personal GitHub: [@a3152557994-ship-it](https://github.com/a3152557994-ship-it) · Contact: `a3152557994@gmail.com` / `3152557994@qq.com`
+**English** · Check totals, dates and references in Word documents. [Try the sample quote](https://wang-builds.github.io/docaudit-agent/) or [run the local tests](tests/test_docaudit.py). The examples and benchmarks use synthetic data.
 
-**第三方官方收录与评测核验（线上部署版 BidGuard Pro / `bid-docx-checker`）**：
-- [mcptry 综合评测 86/100](https://mcptry.com/servers/io.github.a3152557994-ship-it/bid-docx-checker) · [Serverdex 法律政府类收录](https://serverdex.io/server/io-github-a3152557994-ship-it-bid-docx-checker) · Cloudflare 边缘 MCP 入口：`https://bidguard-pro-api.a3152557994.workers.dev/mcp`
+## 怎样定位到原文
 
-👉 **[立即体验在线零上传交互工作台 (Live Demo)](https://wang-builds.github.io/docaudit-agent/)** 👈
+Word 可能把一个金额拆成多个文本片段。解析器先拼回同一段内的文字，再展开合并的单元格。规则检查金额、表格合计、日期和交叉引用等问题，并给出段落或表格位置。可选的模型审查会把返回的证据与原文比对。
 
-</div>
-
----
-
-## Why Not Pure LLM / Naive Prompting?
-
-将几万字的招投标书或工程检测报告直接塞给大模型（或使用 Dify/Coze 默认切块 RAG）在工业生产中会遇到三个致命问题：
-1. **OOXML 节点碎裂漏检**：Word 会把一个金额（例如 `¥123,500.00`）拆散成 `<w:r><w:t>¥123,</w:t></w:r><w:r><w:t>500.00</w:t></w:r>`，普通 XML/正则清洗极易漏检。
-2. **大模型算术与分位幻觉**：LLM 对人民币大写换算（角分精度）、表格跨行合并后纵列加总、统计推定值与均值物理约束极易算错，且 Token 费用随文档页数线性暴涨。
-3. **跨页眉/附表引用断裂**：固定字数切块会切断页眉编号、正文交叉引用（如 `见表 3.4.2`）与正文主体之间的关联上下文。
-
-**DocAudit-Agent 的工程解法**：先用零依赖原生 OOXML 解析器重建文档结构树与二维网格坐标，通过 6 大确定性规则引擎 **0ms** 拦截硬伤，再通过 **Context Budgeting** 仅抽取高熵风险条款送入 **Schema-Guided 状态机（JSON Fence 剥离 + 自动自愈重试 + 原文子串防幻觉门禁）**。
-
----
+网页演示使用浏览器中的规则，下面的 Python 基准只衡量给定样本里的问题类别。合成样本得分不能代表真实合同的准确率。
 
 ## Architecture (4-Stage Verification Pipeline)
 
@@ -40,9 +24,9 @@
 flowchart LR
     A[".docx Archive (OOXML)"] --> B["Stage 1: Native XML AST Parser\n(Coalesce <w:r>/<w:t> + Expand gridSpan/vMerge)"]
     B --> C["Stage 2: 6 Deterministic Auditors\n(RMB Fen, Table Sum, Header Leak, Dates, XRef, Signoff)"]
-    B --> D["Stage 3: Context Budgeter\n(-45%~ Context Reduction)"]
+    B --> D["Stage 3: Context Budgeter\n(Select relevant excerpts)"]
     D --> E["Schema-Guided Async LLM Pass\n(JSON Repair + Bounded Retry)"]
-    C --> F["Stage 4: Evidence Grounding Gate\n(Drop Unverified Hallucinations)"]
+    C --> F["Stage 4: Evidence Grounding Gate\n(Check evidence against source)"]
     E --> F
     F --> G["Coordinate-Linked Report (P# / T#R#C# / H#)\nCLI · MCP stdio · JSON · Markdown"]
 ```
@@ -59,6 +43,8 @@ flowchart LR
 | **DocAudit-Agent (Hybrid Pipeline)** | **100.00%** | **100.00%** | **100.00%** | **0.00%** | **1.84 ms** | **44.98%** |
 
 ---
+
+计分按每份样本中的问题类别统计，同一类别多处问题只计一次。测试脚本忽略未纳入计分的类别。速度随运行环境变化。
 
 ## Core Engineering Capabilities
 
