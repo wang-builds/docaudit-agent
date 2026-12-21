@@ -210,26 +210,25 @@ def check_table_arithmetic(tables: List[TableNode], blocks: List[Tuple[str, str]
         if tbl.row_count < 3 or tbl.col_count < 2:
             continue
 
-        # Identify summary rows such as 合计 / 总计 / 小计
-        sum_rows = [
-            idx
-            for idx, r in enumerate(tbl.rows)
-            if r and re.search(r"^(?:合计|总计|小计|汇总|总金额)[:：\s]*$", r[0].text.strip())
-        ]
-        if not sum_rows:
-            continue
-
+        # Keep raw detail rows for the whole table and the current section.
+        # A bad subtotal must never be carried forward into a grand total.
         header_texts = [c.text.strip() for c in tbl.rows[0]]
-        for sum_idx in sum_rows:
-            if sum_idx <= 1:
+        details = []
+        section_start = 0
+        for idx, row in enumerate(tbl.rows[1:], start=1):
+            if not row:
                 continue
-            sum_row = tbl.rows[sum_idx]
-            # Find previous summary row boundary so subtotals don't double-count
-            prev_sum = max([i for i in sum_rows if i < sum_idx], default=0)
-            data_rows = tbl.rows[prev_sum + 1 : sum_idx]
-            if len(data_rows) < 2:
+            label = row[0].text.strip().rstrip("：:").strip()
+            if label not in {"合计", "总计", "小计", "汇总", "总金额"}:
+                details.append(row)
                 continue
 
+            section = label == "小计" or (label == "合计" and idx < tbl.row_count - 1)
+            data_rows = details[section_start:] if section else details
+            section_start = len(details)
+            if not data_rows:
+                continue
+            sum_row = row
             for c_idx in range(1, min(len(sum_row), tbl.col_count)):
                 col_header = header_texts[c_idx] if c_idx < len(header_texts) else ""
                 if any(skip in col_header for skip in ("序号", "编号", "年份", "比例", "单价", "税率")):
@@ -243,7 +242,8 @@ def check_table_arithmetic(tables: List[TableNode], blocks: List[Tuple[str, str]
                 valid_col = True
                 for dr in data_rows:
                     if c_idx >= len(dr):
-                        continue
+                        valid_col = False
+                        break
                     cell_txt = dr[c_idx].text.strip()
                     if not cell_txt or cell_txt in ("-", "/", "—"):
                         nums.append(0.0)
@@ -254,19 +254,19 @@ def check_table_arithmetic(tables: List[TableNode], blocks: List[Tuple[str, str]
                         break
                     nums.append(v)
 
-                if valid_col and len(nums) >= 2:
+                if valid_col and nums:
                     actual_sum = sum(nums)
-                    if abs(actual_sum - reported) > max(0.02, abs(reported) * 1e-6):
+                    if abs(actual_sum - reported) >= 0.005:
                         issues.append(
                             AuditIssue(
                                 rule_id="R02_TABLE_SUM_ERROR",
                                 category="arithmetic_consistency",
                                 severity=Severity.CRITICAL,
                                 location=sum_row[c_idx].location,
-                                title="表格纵列汇总算术穿帮",
+                                title="表格明细与汇总不符",
                                 detail=(
                                     f"列「{col_header or f'C{c_idx + 1}'}」明细累加为 {actual_sum:,.2f}，"
-                                    f"但合计行填写为 {reported:,.2f}（差额 {actual_sum - reported:+,.2f}）。"
+                                    f"但{label}行填写为 {reported:,.2f}（差额 {actual_sum - reported:+,.2f}）。"
                                 ),
                                 evidence=f"sum={actual_sum:.2f} != reported={reported:.2f}",
                                 suggestion="重新核对明细行或更新合计行数值。",

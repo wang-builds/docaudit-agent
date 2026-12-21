@@ -8,6 +8,10 @@
 2. 切换到**样本 B**，检查表中 42 分和 38 分为什么合计成了 75 分。
 3. 切换到**样本 C**，查看金额相符的对照样本。未触发规则仍需人工复核。
 
+[试算分组总计](https://wang-builds.github.io/docaudit-agent/#totals) · 两组小计 100 和 20，末行总计却写了 999。查看第 8 行第 2 列，把 999 改为 120 再核查。
+
+每张表第一行是列名。“小计”和中间的“合计”按组核对，末行“合计”、“总计”、“汇总”和“总金额”核对全表明细，不重复加入小计。金额按分核对，单价、税率和编号等列不相加。多级嵌套和其他布局请人工复核。[分组测试数据](tests/table_cases.json)
+
 演示使用模拟文档。沟通需求时请描述想查的字段和异常，不要附真实合同、投标文件或个人资料。
 
 **English** · Check totals, dates and references in Word documents. [Try the sample quote](https://wang-builds.github.io/docaudit-agent/) or [run the local tests](tests/test_docaudit.py). The examples and benchmarks use synthetic data.

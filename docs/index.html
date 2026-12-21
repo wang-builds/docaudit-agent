@@ -3,279 +3,112 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DocAudit-Agent · 长文档混合 AI 审查与 OOXML 排雷工作台</title>
+<title>文档核查 · DocAudit | 贺洋</title>
+<meta name="description" content="在浏览器里核对 Word 文档中的金额、表格小计与总计、日期和引用。内置四份样本，支持导出复核清单。">
 <style>
-  :root {
-    --bg: #0b1120;
-    --panel: #111827;
-    --panel-2: #1e293b;
-    --border: #334155;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --emerald: #10b981;
-    --rose: #f43f5e;
-    --amber: #f59e0b;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", "Segoe UI", sans-serif;
-    background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
-    color: var(--text);
-    line-height: 1.55;
-    min-height: 100vh;
-  }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
-  }
-  .badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    background: rgba(56, 189, 248, 0.14);
-    color: var(--accent);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    margin-bottom: 8px;
-  }
-  h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
-  .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
-  .header-links { display: flex; gap: 10px; flex-wrap: wrap; }
-  .btn {
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: 0.15s border-color, 0.15s background;
-  }
-  .btn:hover { border-color: var(--accent); background: #26354d; }
-  .btn-primary {
-    background: #0284c7;
-    border-color: #38bdf8;
-    color: #ffffff;
-  }
-  .btn-primary:hover { background: #0369a1; }
-  .metrics-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px;
-    margin: 20px 0;
-  }
-  .stat-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px 14px;
-  }
-  .stat-label { font-size: 12px; color: var(--muted); }
-  .stat-val { font-size: 20px; font-weight: 700; margin-top: 2px; color: #f8fafc; }
-  .grid {
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 18px;
-    align-items: start;
-  }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-  }
-  .card-title {
-    font-size: 15px;
-    font-weight: 600;
-    margin: 0 0 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .dropzone {
-    border: 1.5px dashed #475569;
-    border-radius: 10px;
-    padding: 12px 14px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--muted);
-    background: rgba(15, 23, 42, 0.6);
-    margin-bottom: 12px;
-    cursor: pointer;
-  }
-  .dropzone.drag { border-color: var(--accent); color: var(--accent); }
-  textarea {
-    width: 100%;
-    min-height: 280px;
-    background: #0f172a;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: #f1f5f9;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12.5px;
-    padding: 12px;
-    resize: vertical;
-  }
-  .toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-top: 10px;
-    flex-wrap: wrap;
-  }
-  select {
-    background: #0f172a;
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 7px 10px;
-    border-radius: 7px;
-    font-size: 13px;
-  }
-  .score-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: #0f172a;
-    border: 1px solid var(--border);
-    margin-bottom: 12px;
-  }
-  .pill-pass { color: var(--emerald); font-weight: 700; }
-  .pill-fail { color: var(--rose); font-weight: 700; }
-  .issue-list { display: flex; flex-direction: column; gap: 10px; max-height: 450px; overflow-y: auto; }
-  .issue-item {
-    border-radius: 9px;
-    padding: 11px 13px;
-    background: #0f172a;
-    border-left: 4px solid var(--amber);
-    border-top: 1px solid #1e293b;
-    border-right: 1px solid #1e293b;
-    border-bottom: 1px solid #1e293b;
-  }
-  .issue-item.critical { border-left-color: var(--rose); }
-  .issue-item.high { border-left-color: #fb923c; }
-  .issue-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
-  .loc-tag {
-    font-family: ui-monospace, monospace;
-    font-size: 11.5px;
-    background: #1e293b;
-    padding: 2px 7px;
-    border-radius: 5px;
-    color: var(--accent);
-  }
-  .issue-detail { font-size: 12.5px; color: #cbd5e1; margin-top: 5px; }
-  .issue-ev {
-    font-family: ui-monospace, monospace;
-    font-size: 11.5px;
-    color: #94a3b8;
-    margin-top: 5px;
-    word-break: break-all;
-  }
+:root{--ink:#132c39;--soft:#506777;--edge:#d6e1e5;--accent:#08695e;--paper:#fff;--light:#e7f5f0}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f8;color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:auto;padding:0 24px 32px}
+nav,header,.line,.toolbar,footer,.issue-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--edge);padding:18px 0;margin-bottom:28px}
+.brand{display:inline-flex;gap:9px;align-items:center;font-size:19px;font-weight:700;letter-spacing:-.3px}
+.mark{background:var(--accent);color:white;border-radius:8px;width:32px;height:32px;display:grid;place-items:center}
+nav div:last-child{display:flex;gap:20px}
+a{color:var(--accent);font-weight:550;text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{text-decoration:none}a:hover{text-decoration:underline}
+p,h1,h2{margin:0}h1{font-size:clamp(25px,4vw,33px);letter-spacing:-.8px;line-height:1.35}h2{font-size:17px}
+header p,.hint,footer,details{font-size:14px;color:var(--soft)}
+header p{margin-top:5px}header{margin-bottom:20px}
+button,.upload{cursor:pointer;border:1px solid #c5d6d9;border-radius:7px;padding:10px 14px;background:white;font:inherit;font-size:14px;font-weight:550;line-height:1.45;color:var(--ink)}
+button:hover:not(:disabled),.upload:hover,.drag{background:#e8f2f4;border-color:#759fa0}
+button:disabled{cursor:default;opacity:.53}
+button:focus-visible,a:focus-visible,textarea:focus,summary:focus-visible{outline:3px solid #4a9bcb;outline-offset:2px}
+.primary,.primary:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+.primary:hover:not(:disabled){background:#07554e}
+.presets{display:flex;gap:8px;margin:0 0 15px;flex-wrap:wrap}
+.presets button[aria-pressed=true]{background:var(--light);border-color:var(--accent);color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:16px}
+section{min-width:0;background:white;border:1px solid var(--edge);border-radius:13px;padding:20px}
+.line{margin-bottom:15px}
+#docLabel,.loc-tag{font-size:12px;color:#416174;overflow-wrap:anywhere;background:#eff4f6;border-radius:4px;padding:3px 7px}
+textarea{display:block;width:100%;min-height:320px;background:#f9fbfc;color:var(--ink);border:1px solid #ceddde;border-radius:8px;resize:vertical;padding:14px;font:14px/1.8 ui-monospace,"PingFang SC",monospace}
+.toolbar{margin:13px 0}
+.toolbar button{flex:1}
+details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:600}
+details p{margin-top:8px}
+#statusLabel{font-size:14px;color:var(--accent);font-weight:600}
+#statusLabel.warn{color:#ab4318}
+.issue-item{margin:12px 0;background:#f5f8fa;border-left:3px solid #c38731;padding:13px 15px;border-radius:5px;overflow-wrap:anywhere}
+.issue-item.critical{border-left-color:#c15124}
+.issue-head{font-weight:650;gap:7px}
+.issue-detail{margin-top:6px}
+.issue-ev{color:#4b6576;font-size:13px;margin-top:6px}
+#issueList:empty{display:none}
+#issueList>p{margin:15px 0}
+#btnExportMd{margin-top:12px}
+footer{align-items:baseline;margin-top:24px;padding-top:16px;border-top:1px solid var(--edge)}
+@media(max-width:780px){
+ .wrap{padding:0 15px 26px}.grid{display:block}section{padding:15px;margin-top:12px}
+ nav{margin-bottom:19px;padding:14px 0;font-size:14px}nav div:last-child{gap:12px}
+ .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+ button{padding:10px 7px}.presets button{font-size:13px}
+ textarea{min-height:168px;font-size:16px;line-height:1.55}header{margin-bottom:15px}header p{font-size:14px}.line{gap:5px;margin-bottom:10px}
+ .brand{font-size:17px}.mark{width:27px;height:27px}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <span class="badge">Python + OOXML + MCP Stdio · Built by Yang He (贺洋) · wang-builds</span>
-      <h1>DocAudit-Agent · 长文档混合 AI 审查工作台</h1>
-      <p class="subtitle">先用 6 大确定性规则 0ms 拦截硬伤，再结合结构化 AI 审阅关键条款。支持浏览器本地直拖 <code>.docx</code> 零上传验货 · 作者：贺洋 (Yang He) · <code>3152557994@qq.com</code></p>
-    </div>
-    <div class="header-links">
-      <a class="btn" href="https://github.com/wang-builds/docaudit-agent" target="_blank" rel="noopener">GitHub 源码仓库</a>
-      <button class="btn" id="btnExportMd" type="button">导出 Markdown 报告</button>
-    </div>
-  </header>
-
-  <div class="metrics-bar">
-    <div class="stat-card">
-      <div class="stat-label">48-Doc 实测精确率 / 召回率</div>
-      <div class="stat-val" style="color:#10b981;">100% / 100%</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">朴素正则基线 Recall 对比</div>
-      <div class="stat-val">37.5% → 100%</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">P95 单文档审查延迟</div>
-      <div class="stat-val">1.84 ms</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">当前样本耗时 / 规则数</div>
-      <div class="stat-val" id="livePerf">—</div>
-    </div>
+<main class="wrap">
+  <nav aria-label="项目"><div class="brand"><span class="mark" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zM14 2v6h6M8 14l3 3 5-6"/></svg></span>DocAudit</div>
+  <div><a href="https://wang-builds.github.io/portfolio/">贺洋的作品</a><a href="https://github.com/wang-builds/docaudit-agent">源码</a></div></nav>
+  <header><div><h1>Word 文档核查</h1><p>选一份样本，或在本机检查金额、分组合计和日期。文档内容留在浏览器内。</p></div></header>
+  <div class="presets" aria-label="切换模拟样本">
+    <button data-example="tender">样本 A · 报价差额</button>
+    <button data-example="inspection">样本 B · 检测表</button>
+    <button data-example="clean">样本 C · 正常对照</button>
+    <button data-example="grouped">样本 D · 分组总计</button>
   </div>
-
   <div class="grid">
-    <section class="card">
-      <div class="card-title">
-        <span>1. 待审文档输入（内置样本一键试跑 / 拖入本地 .docx）</span>
-      </div>
-      <div class="presets">
-        <button class="btn" type="button" onclick="loadPreset('tender')">样本 A：招投标金额分位错 + 串档页眉</button>
-        <button class="btn" type="button" onclick="loadPreset('inspection')">样本 B：结构鉴定均值矛盾 + 表格算术错</button>
-        <button class="btn" type="button" onclick="loadPreset('clean')">样本 C：正规合同全绿对照 (100分)</button>
-      </div>
-      <div class="dropzone" id="dropzone" onclick="document.getElementById('docxInput').click()">
-        拖放真实 <code>.docx</code> 文件到此处，或点击选择本地文件（100% 浏览器原生 <code>DecompressionStream</code> 本地解析，零上传）
-        <input type="file" id="docxInput" accept=".docx" style="display:none" />
-      </div>
-      <textarea id="docInput" spellcheck="false"></textarea>
+    <section>
+      <div class="line"><h2><label for="docInput">核对原文</label></h2><span id="docLabel"></span></div>
+      <textarea id="docInput" spellcheck="false" placeholder="粘贴文字，或选择一份脱敏的 Word 文档"></textarea>
       <div class="toolbar">
-        <div>
-          <label style="font-size:12.5px;color:var(--muted);">审查模板：</label>
-          <select id="profileSelect">
-            <option value="tender">tender（招投标书）</option>
-            <option value="inspection">inspection（工程检测报告）</option>
-            <option value="contract">contract（商务合同）</option>
-            <option value="general">general（通用规范）</option>
-          </select>
-        </div>
-        <button class="btn btn-primary" type="button" onclick="runAudit()">立即执行 6 维混合排雷</button>
+        <button id="dropzone" type="button" onclick="document.getElementById('docxInput').click()">选择 .docx</button>
+        <input type="file" id="docxInput" accept=".docx" hidden>
+        <button class="primary" type="button" onclick="runAudit(true)">重新核查</button>
       </div>
+      <details><summary>怎样输入表格？能查出什么？</summary>
+        <p>每张表用一行 [TABLE] 开头。下一行填列名，用 | 分列。第一列的“小计”与表内非末行“合计”核对上一组明细，末行“合计”和“总计”核对整个表的明细。试把样本 D 的 999 改为 120，再核查一次。</p>
+        <p>可将脱敏文件拖到选择按钮。复杂合并单元格、扫描件、嵌套表格和非标准数字可能无法识别。这里运行浏览器规则，未调用模型。请对照原件复核。</p>
+      </details>
     </section>
-
-    <section class="card">
-      <div class="card-title">
-        <span>2. 结构化坐标级排雷报告</span>
-        <span class="loc-tag" id="docLabel">tender_demo</span>
-      </div>
-      <div class="score-box" id="scoreBox">
-        <div>
-          <div style="font-size:12px;color:var(--muted);">审查结论</div>
-          <div id="statusLabel" class="pill-fail">等待执行</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:12px;color:var(--muted);">健康分 / 问题数</div>
-          <div id="scoreLabel" style="font-size:20px;font-weight:700;">—</div>
-        </div>
-      </div>
-      <div class="issue-list" id="issueList"></div>
+    <section id="report" tabindex="-1">
+      <div class="line"><h2>复核清单</h2><div id="statusLabel" role="status"></div></div>
+      <div id="issueList"></div>
+      <button type="button" id="compare" hidden style="margin-bottom:12px">模拟改成 120，再核一次</button>
+      <p class="hint">例如 T1R8C2 表示第 1 张表的第 8 行、第 2 列。提示仅用于初筛。</p>
+      <button id="btnExportMd" disabled>导出复核清单 .md</button>
     </section>
   </div>
-</div>
-
+  <footer><span>有固定的报价表要核对？<a href="mailto:a3152557994@gmail.com?subject=DocAudit">联系贺洋</a>，只描述字段，勿附客户资料。</span><a href="https://github.com/wang-builds/docaudit-agent/blob/main/tests/table_cases.json">查看测试样例</a></footer>
+</main>
 <script>
 const PRESETS = {
+  grouped: {
+    label: "分组报价单.docx",
+    text: `[TABLE]
+品名 | 金额
+梨 | 80
+橙 | 20
+小计 | 100
+番茄 | 11
+土豆 | 9
+小计 | 20
+总计 | 999`
+  },
   tender: {
     label: "CG-20260088_智慧园区弱电投标.docx",
-    profile: "tender",
     text: `[H1:P1] 项目编号：CG-20250011 历史备用模板页眉（旧项目残留）
 [P1] 项目编号：CG-20260088 某智慧园区弱电改造工程投标文件
 [P2] 投标人：示范智能工程有限公司（完全响应招标文件要求）
@@ -290,7 +123,6 @@ const PRESETS = {
   },
   inspection: {
     label: "JG-2026105_房屋结构安全鉴定报告.docx",
-    profile: "inspection",
     text: `[P1] 项目编号：JG-2026105 某商业楼结构安全鉴定报告
 [P2] 委托单位：【待填】商业管理公司，检测依据 GB 50292-2015 民用建筑可靠性鉴定标准。
 [P3] 检测节点：检测日期为2026年08月12日，验收日期为2026年08月01日。
@@ -304,7 +136,6 @@ Z2 | 38
   },
   clean: {
     label: "CLEAN-2026001_年度运维服务合同.docx",
-    profile: "contract",
     text: `[H1:P1] 项目编号：CLEAN-2026001 年度IT运维服务合同
 [P1] 项目编号：CLEAN-2026001 年度IT运维服务合同
 [P2] 甲方：示范物流有限公司  乙方：星云信息技术有限公司
@@ -352,8 +183,7 @@ function parseChineseRmbToFen(raw) {
   return fen;
 }
 
-function runRulesOnStructuredInput(rawText, profile) {
-  const t0 = performance.now();
+function runRulesOnStructuredInput(rawText) {
   const lines = rawText.split(/\r?\n/);
   const paras = [];
   const headers = [];
@@ -364,7 +194,12 @@ function runRulesOnStructuredInput(rawText, profile) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     if (!line) continue;
-    if (line === "[TABLE]") { inTable = true; currentTable = []; continue; }
+    if (line === "[TABLE]") {
+      if (inTable && currentTable.length) tables.push(currentTable);
+      inTable = true;
+      currentTable = [];
+      continue;
+    }
     if (inTable && line.includes("|")) {
       currentTable.push(line.split("|").map(s => s.trim()));
       continue;
@@ -413,26 +248,39 @@ function runRulesOnStructuredInput(rawText, profile) {
   }
 
   // R02 Table Sum + Statistical contradiction
+  const numberOf = value => {
+    const text = (value || "").replace(/[,，¥￥元%\s]/g, "");
+    return /^-?\d+(?:\.\d+)?$/.test(text) ? Number(text) : NaN;
+  };
   tables.forEach((tbl, ti) => {
-    const sumIdx = tbl.findIndex(r => /^(合计|总计|小计)$/.test(r[0]));
-    if (sumIdx >= 2) {
-      const dataRows = tbl.slice(1, sumIdx);
-      for (let c = 1; c < tbl[sumIdx].length; c++) {
-        const rep = parseFloat(tbl[sumIdx][c].replace(/[,¥￥元\s]/g, ""));
-        if (Number.isNaN(rep)) continue;
-        const vals = dataRows.map(r => parseFloat((r[c] || "").replace(/[,¥￥元\s]/g, "")));
-        if (vals.every(v => !Number.isNaN(v))) {
-          const sum = vals.reduce((a, b) => a + b, 0);
-          if (Math.abs(sum - rep) > 0.02) {
-            issues.push({
-              rule_id: "R02_TABLE_SUM_ERROR",
-              severity: "critical",
-              location: `T${ti+1}R${sumIdx+1}C${c+1}`,
-              title: "表格纵列汇总算术穿帮",
-              detail: `列「${tbl[0][c]}」明细累加为 ${sum}，但合计行填写为 ${rep}。`,
-              evidence: `sum=${sum} != reported=${rep}`
-            });
-          }
+    const details = [];
+    let sectionStart = 0;
+    for (let i = 1; i < tbl.length; i++) {
+      const row = tbl[i];
+      const label = row[0].replace(/[:：]+$/, "").trim();
+      if (!["合计","总计","小计","汇总","总金额"].includes(label)) {
+        details.push(row);
+        continue;
+      }
+      const section = label === "小计" || (label === "合计" && i < tbl.length - 1);
+      const rows = section ? details.slice(sectionStart) : details;
+      sectionStart = details.length;
+      if (!rows.length) continue;
+      for (let c = 1; c < row.length; c++) {
+        const heading = tbl[0][c] || ("第" + (c+1) + "列");
+        if (/序号|编号|年份|比例|单价|税率/.test(heading)) continue;
+        const rep = numberOf(row[c]);
+        const vals = rows.map(r => ["","-","/","—"].includes(r[c]) ? 0 : numberOf(r[c]));
+        if (!Number.isFinite(rep) || !vals.every(Number.isFinite)) continue;
+        const sum = vals.reduce((a, b) => a + b, 0);
+        if (Math.abs(sum - rep) >= 0.005) {
+          issues.push({
+            rule_id: "R02_TABLE_SUM_ERROR", severity: "critical",
+            location: `T${ti+1}R${i+1}C${c+1}`,
+            title: "表格明细与汇总不符",
+            detail: `列「${heading}」明细合计 ${Number(sum.toFixed(2))}，${label}行填了 ${rep}，相差 ${Number(Math.abs(sum-rep).toFixed(2))}。`,
+            evidence: `明细 ${sum.toFixed(2)} • ${label} ${rep.toFixed(2)}`
+          });
         }
       }
     }
@@ -527,51 +375,86 @@ function runRulesOnStructuredInput(rawText, profile) {
     }
   }
 
-  const weights = { critical: 25, high: 15, medium: 8, info: 2 };
-  const score = Math.max(0, 100 - issues.reduce((acc, i) => acc + (weights[i.severity] || 5), 0));
-  const passed = !issues.some(i => i.severity === "critical" || i.severity === "high");
-  const elapsed = (performance.now() - t0).toFixed(2);
-  return { profile, passed, score, issues, elapsed };
+  return {issues};
 }
 
+const input = document.getElementById("docInput");
+const label = document.getElementById("docLabel");
+const statusLabel = document.getElementById("statusLabel");
+const list = document.getElementById("issueList");
+const download = document.getElementById("btnExportMd");
+const presets = document.querySelectorAll("[data-example]");
 let lastReport = null;
+let revision = 0;
 
-function runAudit() {
-  const txt = document.getElementById("docInput").value;
-  const profile = document.getElementById("profileSelect").value;
-  const res = runRulesOnStructuredInput(txt, profile);
-  lastReport = res;
+function resetReport(message) {
+  lastReport = null;
+  download.disabled = true;
+  list.replaceChildren();
+  statusLabel.className = "";
+  statusLabel.textContent = message;
+}
 
-  document.getElementById("livePerf").textContent = `${res.elapsed} ms / 6 Rules`;
-  const st = document.getElementById("statusLabel");
-  st.textContent = res.passed ? "PASS · 可放心交付" : "FAIL · 拦截高危硬伤";
-  st.className = res.passed ? "pill-pass" : "pill-fail";
-  document.getElementById("scoreLabel").textContent = `${res.score} / 100（${res.issues.length} 项）`;
+function textNode(tag, cls, text) {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  return el;
+}
 
-  const box = document.getElementById("issueList");
-  if (!res.issues.length) {
-    box.innerHTML = '<div class="issue-item" style="border-left-color:#10b981;"><div class="issue-head"><span>全维度校验通过</span><span class="loc-tag">100/100</span></div><div class="issue-detail">未发现金额分位错、表格算术冲突、页眉串档、时间线倒挂或悬空引用。</div></div>';
+function runAudit(focusReport = false) {
+  if (!input.value.trim()) {
+    resetReport("请先输入内容");
     return;
   }
-  box.innerHTML = res.issues.map(i => `
-    <div class="issue-item ${i.severity}">
-      <div class="issue-head">
-        <span>[${i.severity.toUpperCase()}] ${i.rule_id} · ${i.title}</span>
-        <span class="loc-tag">${i.location}</span>
-      </div>
-      <div class="issue-detail">${i.detail}</div>
-      <div class="issue-ev">Evidence: ${i.evidence}</div>
-    </div>
-  `).join("");
+  const res = runRulesOnStructuredInput(input.value);
+  lastReport = res;
+  download.disabled = false;
+  statusLabel.textContent = res.issues.length ? res.issues.length + " 项待核对" : "未发现匹配的异常";
+  statusLabel.className = res.issues.length ? "warn" : "";
+  list.replaceChildren();
+  if (!res.issues.length) {
+    list.append(textNode("p", "", "本次未发现匹配的异常。请确认表格已完整识别，再复核原文。"));
+  }
+  for (const i of res.issues) {
+    const item = textNode("article", "issue-item " + i.severity, "");
+    const head = textNode("div", "issue-head", i.title);
+    head.append(textNode("span", "loc-tag", i.location));
+    item.append(head, textNode("div", "issue-detail", i.detail),
+      textNode("div", "issue-ev", i.rule_id + " · " + i.evidence));
+    list.append(item);
+  }
+  if (focusReport && innerWidth <= 780) document.getElementById("report").focus();
+}
+
+function pick(key) {
+  revision++;
+  document.getElementById("compare").hidden = key !== "grouped";
+  for (const btn of presets) btn.setAttribute("aria-pressed", String(btn.dataset.example === key));
 }
 
 function loadPreset(key) {
-  const p = PRESETS[key];
-  document.getElementById("docInput").value = p.text;
-  document.getElementById("profileSelect").value = p.profile;
-  document.getElementById("docLabel").textContent = p.label;
+  pick(key);
+  input.value = PRESETS[key].text;
+  label.textContent = PRESETS[key].label;
+  input.scrollTop = key === "grouped" ? input.scrollHeight : 0;
   runAudit();
 }
+
+document.getElementById("compare").onclick = () => {
+  if (input.value !== PRESETS.grouped.text) return;
+  pick(null);
+  input.value = PRESETS.grouped.text.replace("总计 | 999", "总计 | 120");
+  label.textContent = "样本 D · 已修正总计";
+  input.scrollTop = input.scrollHeight;
+  runAudit(true);
+};
+for (const btn of presets) btn.onclick = () => loadPreset(btn.dataset.example);
+input.addEventListener("input", () => {
+  pick(null);
+  label.textContent = "已编辑";
+  resetReport("请重新核查");
+});
 
 // Pure Browser ZIP Reader using native DecompressionStream('deflate-raw') — zero dependencies
 async function extractDocxFromBuffer(buf) {
@@ -649,14 +532,21 @@ async function extractDocxFromBuffer(buf) {
 
 async function handleDocxFile(file) {
   if (!file) return;
+  pick(null);
+  const id = revision;
+  resetReport("正在读取文档…");
   try {
-    const buf = await file.arrayBuffer();
-    const extracted = await extractDocxFromBuffer(buf);
-    document.getElementById("docInput").value = extracted;
-    document.getElementById("docLabel").textContent = file.name;
+    const extracted = await extractDocxFromBuffer(await file.arrayBuffer());
+    if (id !== revision) return;
+    if (!extracted.trim()) throw new Error("未找到可读取的文本");
+    pick(null);
+    input.value = extracted;
+    label.textContent = file.name;
     runAudit();
   } catch (err) {
-    alert("解析 .docx 失败: " + err.message);
+    if (id === revision) resetReport("未导入，请检查 .docx 文件。保留原文。");
+  } finally {
+    document.getElementById("docxInput").value = "";
   }
 }
 
@@ -675,8 +565,7 @@ document.getElementById("btnExportMd").addEventListener("click", () => {
   const label = document.getElementById("docLabel").textContent;
   const md = [
     `# DocAudit Report: ${label}`,
-    `- Status: ${lastReport.passed ? "PASS" : "FAIL"} (${lastReport.score}/100)`,
-    `- Elapsed: ${lastReport.elapsed} ms`,
+    `- 本次规则提示 ${lastReport.issues.length} 项。结果仅供初筛，请对照原件核实。`,
     "",
     ...lastReport.issues.map((i, idx) => `${idx+1}. **[${i.severity.toUpperCase()}]** \`${i.rule_id}\` @ \`${i.location}\` — ${i.title}\n   - ${i.detail}\n   - Evidence: \`${i.evidence}\``)
   ].join("\n");
@@ -685,9 +574,10 @@ document.getElementById("btnExportMd").addEventListener("click", () => {
   a.href = URL.createObjectURL(blob);
   a.download = `${label.replace(/\.docx$/i, "")}_audit_report.md`;
   a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 
-loadPreset("tender");
+loadPreset(location.hash === "#totals" ? "grouped" : "tender");
 </script>
 </body>
 </html>
